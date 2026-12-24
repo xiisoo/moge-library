@@ -24,4 +24,14 @@
 node_modules/
 .preview/
 
+# 本地远程访问辅助（含本机路径）
+/启动公网访问.bat
+/scripts/start-remote.ps1
+
+# 根目录零散电子书
+/*.pdf
+/*.epub
+/*.mobi
+/*.azw3
+
 /tools/
