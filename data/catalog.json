@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2026-12-24",
+  "books": [
+    {
+      "id": "honglou",
+      "title": "红楼梦",
+      "author": "曹雪芹 / 高鹗",
+      "category": "古典名著",
+      "description": "以贾府由盛而衰为背景，写宝黛爱情与世家百态，被誉为中国古典小说的巅峰之作。",
+      "tags": [
+        "四大名著",
+        "世情小说",
+        "悲剧"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 29508648,
+      "fileCount": 4
+    },
+    {
+      "id": "jinpingmei",
+      "title": "金瓶梅",
+      "author": "兰陵笑笑生",
+      "category": "古典名著",
+      "description": "借《水浒传》中西门庆一家的兴衰，写明代市井社会的欲望与人心，世情小说的开山之作。",
+      "tags": [
+        "世情小说",
+        "崇祯本",
+        "明代"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 2993493,
+      "fileCount": 7
+    },
+    {
+      "id": "sanguo",
+      "title": "三国演义",
+      "author": "罗贯中",
+      "category": "古典名著",
+      "description": "以东汉末年至西晋初年为背景，写魏、蜀、吴三国争雄的章回体历史演义，塑造了诸葛亮、曹操、关羽等经典形象。",
+      "tags": [
+        "四大名著",
+        "章回体",
+        "历史演义"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 54593097,
+      "fileCount": 4
+    },
+    {
+      "id": "shuihu",
+      "title": "水浒传",
+      "author": "施耐庵",
+      "category": "古典名著",
+      "description": "北宋末年一百零八位好汉聚义梁山泊的故事，写尽官逼民反、快意恩仇与江湖义气。",
+      "tags": [
+        "四大名著",
+        "章回体",
+        "英雄传奇"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 766703,
+      "fileCount": 4
+    },
+    {
+      "id": "xiyou",
+      "title": "西游记",
+      "author": "吴承恩",
+      "category": "古典名著",
+      "description": "唐僧师徒西天取经、历经九九八十一难的神魔小说，想象奇崛，亦庄亦谐，寓意深远。",
+      "tags": [
+        "四大名著",
+        "神魔小说",
+        "章回体"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 1098552,
+      "fileCount": 4
+    },
+    {
+      "id": "asoiaf",
+      "title": "冰与火之歌",
+      "author": "乔治·R·R·马丁",
+      "category": "奇幻史诗",
+      "description": "维斯特洛大陆七国争雄的史诗奇幻，多线叙事与残酷权谋交织，十五册全本。",
+      "tags": [
+        "史诗奇幻",
+        "多线叙事",
+        "权谋"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 25901207,
+      "fileCount": 10
+    },
+    {
+      "id": "daomu",
+      "title": "盗墓笔记",
+      "author": "南派三叔",
+      "category": "悬疑冒险",
+      "description": "吴邪与张起灵等人的盗墓冒险，从七星鲁王宫到长白山云顶天宫，层层揭开古墓与古老家族的谜团。",
+      "tags": [
+        "悬疑",
+        "冒险",
+        "盗墓"
+      ],
+      "formats": [
+        "MOBI"
+      ],
+      "size": 37189222,
+      "fileCount": 2
+    },
+    {
+      "id": "ershisi",
+      "title": "二十四史（文白对照）",
+      "author": "《二十四史》编委会",
+      "category": "史学典籍",
+      "description": "从《史记》到《明史》的二十四部正史文白对照全本，全十二册。",
+      "tags": [
+        "正史",
+        "文白对照",
+        "典藏"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 9641340,
+      "fileCount": 2
+    },
+    {
+      "id": "zizhi",
+      "title": "资治通鉴（柏杨白话版）",
+      "author": "司马光 撰 / 柏杨 译",
+      "category": "史学典籍",
+      "description": "编年体通史巨著，上起战国、下迄五代，柏杨白话全译并附“柏杨曰”评论。",
+      "tags": [
+        "编年体",
+        "通史",
+        "柏杨"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 10992315,
+      "fileCount": 2
+    },
+    {
+      "id": "yanjianfeishi",
+      "title": "眼见非实",
+      "author": "唐纳德·霍夫曼",
+      "category": "思想科普",
+      "description": "从认知科学与进化论出发追问：我们看见的，是真实的世界，还是大脑为我们建构的界面？",
+      "tags": [
+        "认知科学",
+        "知觉",
+        "哲学"
+      ],
+      "formats": [
+        "AZW3",
+        "EPUB",
+        "MOBI"
+      ],
+      "size": 9872126,
+      "fileCount": 4
+    },
+    {
+      "id": "zhexue",
+      "title": "哲学入门",
+      "author": "墨阁编选",
+      "category": "哲学",
+      "description": "一条从零开始读哲学的路线：八本正编、一份书单、一张十二周路线图。按「它对你做什么」编排，附避坑提示与自检清单。",
+      "tags": [
+        "哲学",
+        "入门书单",
+        "阅读路线"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 12544622,
+      "fileCount": 7
+    },
+    {
+      "id": "xiaodao",
+      "title": "小岛经济学",
+      "author": "彼得·希夫 / 安德鲁·希夫",
+      "category": "经济理财",
+      "description": "用一个岛国的寓言讲清经济增长、货币、储蓄与通胀的底层逻辑，鱼、美元与经济的故事。",
+      "tags": [
+        "经济学",
+        "寓言",
+        "通识"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 9722700,
+      "fileCount": 2
+    },
+    {
+      "id": "xiaogou",
+      "title": "小狗钱钱",
+      "author": "博多·舍费尔",
+      "category": "经济理财",
+      "description": "以童话故事教孩子认识金钱、储蓄与投资，是写给孩子的财商启蒙，也适合大人补课。",
+      "tags": [
+        "财商",
+        "亲子",
+        "理财入门"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 1971395,
+      "fileCount": 1
+    },
+    {
+      "id": "jinbaduo",
+      "title": "津巴多普通心理学（第 8 版）",
+      "author": "菲利普·津巴多 等",
+      "category": "心理成长",
+      "description": "心理学入门经典教材，覆盖感知、学习、记忆、人格、社会心理等核心领域，兼顾理论与应用。",
+      "tags": [
+        "心理学",
+        "教材",
+        "第8版"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 32636592,
+      "fileCount": 1
+    },
+    {
+      "id": "qiongchali",
+      "title": "穷查理宝典",
+      "author": "查理·芒格",
+      "category": "商业智慧",
+      "description": "芒格历年演讲与箴言结集，讲多元思维模型、逆向思考与理性决策。",
+      "tags": [
+        "芒格",
+        "思维模型",
+        "投资"
+      ],
+      "formats": [
+        "EPUB"
+      ],
+      "size": 51642650,
+      "fileCount": 1
+    }
+  ]
+}
