@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>墨阁 · 公开书目</title>
+  <meta name="description" content="墨阁私人书库的公开书目：15 本书的简介、分类与格式信息。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239d2f27'/%3E%3Ctext x='32' y='44' font-size='36' font-family='serif' text-anchor='middle' fill='%23f3ede1'%3E墨%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-seal">阁</span>
+        <div class="brand-text">
+          <strong>墨阁</strong>
+          <span>公开书目 · 藏书志</span>
+        </div>
+      </div>
+
+      <div class="nav-scroll">
+        <p class="nav-label">书架</p>
+        <button class="nav-item is-active" data-filter="all">
+          <span class="nav-ico">▤</span><span class="nav-name">全部藏书</span><em id="c-all">0</em>
+        </button>
+        <p class="nav-label">分类</p>
+        <div id="categories" class="cats"></div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="foot-row"><span>电子书容量</span><b id="foot-size">—</b></div>
+        <div class="foot-row"><span>文件总数</span><b id="foot-files">—</b></div>
+        <p class="foot-hint">公开书目 · 不含电子书文件</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="searchbox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="search" type="search" placeholder="搜索书名、作者、标签…" autocomplete="off" spellcheck="false" aria-label="搜索书目">
+          <kbd>/</kbd>
+        </div>
+        <div class="toolbar">
+          <span class="catalog-pill">PUBLIC CATALOG</span>
+          <label class="select-wrap">
+            <span class="sr-only">排序方式</span>
+            <select id="sort">
+              <option value="title">书名</option>
+              <option value="category">分类</option>
+              <option value="size">容量</option>
+            </select>
+          </label>
+          <div class="view-toggle" role="group" aria-label="视图切换">
+            <button type="button" data-view="grid" class="is-active" title="网格视图" aria-label="网格视图">▦</button>
+            <button type="button" data-view="list" title="列表视图" aria-label="列表视图">☰</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page">
+        <section class="stats" id="stats" aria-label="书目统计"></section>
+
+        <div class="section-head">
+          <div>
+            <h2 id="view-title">全部藏书</h2>
+            <p id="view-sub" class="view-sub">正在载入书目…</p>
+          </div>
+          <p class="scanned" id="generated-at"></p>
+        </div>
+
+        <section id="content" class="content" aria-live="polite"></section>
+
+        <footer class="page-foot">
+          <span>墨阁 · 公开书目站</span>
+          <span class="dot">·</span>
+          <span>仅展示书目信息，电子书文件未公开</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="detail" class="modal detail-modal" aria-label="书目详情"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

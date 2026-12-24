@@ -1,0 +1,13 @@
+{
+  "name": "moge-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "墨阁 · 私人书库：零依赖的本地电子书管理工具",
+  "scripts": {
+    "start": "node server.js",
+    "build:catalog": "node scripts/build-catalog.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
