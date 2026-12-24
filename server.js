@@ -8,12 +8,18 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
 const META_FILE = path.join(DATA_DIR, 'library.json');
 const PORT = Number(process.env.PORT || 8787);
+const ACCESS_PASSWORD = process.env.BOOK_PASSWORD || '';
+const SESSION_COOKIE = 'moge_session';
+const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;
+const sessions = new Map();
+const loginAttempts = new Map();
 
 /* ------------------------------------------------------------------ */
 /* 书库种子：把目录里的文件组织成一本本可管理的书                       */
@@ -111,6 +117,18 @@ const SEEDS = [
     description: '一条从零开始读哲学的路线：八本正编、一份书单、一张十二周路线图。按「它对你做什么」编排，附避坑提示与自检清单。',
     tags: ['哲学', '入门书单', '阅读路线'],
   },
+  {
+    id: 'kk2049', title: '2049：未来10000天的可能', author: '凯文·凯利', category: '思想科普',
+    file: '未来10000天的可能.pdf', coverTitle: '未来10000天',
+    description: '凯文·凯利对未来一万天的推演：从技术演进、社会结构到个人选择，讨论正在形成的可能性。',
+    tags: ['未来学', '凯文·凯利', '趋势'],
+  },
+  {
+    id: 'homer', title: '荷马史诗：伊利亚特·奥德赛', author: '荷马', category: '古典名著',
+    file: '荷马史诗伊利亚特·奥德赛(插图珍藏本).pdf', coverTitle: '荷马史诗',
+    description: '古希腊史诗双璧：《伊利亚特》写特洛伊战争的最后五十一天，《奥德赛》写奥德修斯十年归乡。插图珍藏本。',
+    tags: ['史诗', '古希腊', '插图本'],
+  },
 ];
 
 const DEFAULT_META = {
@@ -120,7 +138,7 @@ const DEFAULT_META = {
 };
 
 const EBOOK_FORMATS = new Set(['.epub', '.pdf', '.mobi', '.azw3', '.txt', '.djvu']);
-const PROJECT_FILES = new Set(['server.js', 'README.md', 'package.json', 'package-lock.json', '启动书库.bat']);
+const PROJECT_FILES = new Set(['server.js', 'README.md', 'package.json', 'package-lock.json', '启动书库.bat', '启动公网访问.bat']);
 const MATERIAL_HINTS = [
   '思维导图', '读书笔记', '深度解析', '图鉴', '地图', '宣传图',
   '商品主图', '主图', '封面', 'code_artifact', '笔记', '手册',
@@ -250,18 +268,29 @@ function scanBooks(meta) {
   const usedFiles = new Set();
 
   for (const seed of SEEDS) {
-    const folder = folders.get(seed.folder);
-    if (!folder) continue;
-
     const files = [];
-    for (const abs of walk(folder)) {
-      const rel = relPath(abs);
-      const name = path.basename(abs);
-      if (seed.keyword && !name.includes(seed.keyword) && !rel.includes(seed.keyword)) continue;
-      const kind = fileKind(rel);
-      if (!['ebook', 'material', 'image', 'html'].includes(kind)) continue;
-      files.push(fileRecord(abs, kind));
-      usedFiles.add(rel);
+    if (seed.file) {
+      const abs = path.join(ROOT, seed.file);
+      try {
+        const rec = fileRecord(abs, 'ebook');
+        files.push(rec);
+        usedFiles.add(rec.path);
+      } catch {
+        continue;
+      }
+    } else {
+      const folder = folders.get(seed.folder);
+      if (!folder) continue;
+
+      for (const abs of walk(folder)) {
+        const rel = relPath(abs);
+        const name = path.basename(abs);
+        if (seed.keyword && !name.includes(seed.keyword) && !rel.includes(seed.keyword)) continue;
+        const kind = fileKind(rel);
+        if (!['ebook', 'material', 'image', 'html'].includes(kind)) continue;
+        files.push(fileRecord(abs, kind));
+        usedFiles.add(rel);
+      }
     }
 
     const ebooks = files.filter((f) => f.kind === 'ebook');
@@ -279,11 +308,12 @@ function scanBooks(meta) {
       author: stored.author || seed.author,
       category: stored.category || seed.category,
       description: stored.description || seed.description,
-      folder: seed.folder,
+      folder: seed.folder || null,
       custom: false,
       formats,
       size,
       cover: seed.cover || null,
+      coverTitle: seed.coverTitle || null,
       ebooks,
       materials: materials.sort((a, b) => a.name.localeCompare(b.name, 'zh')),
       meta: {
@@ -434,6 +464,156 @@ function sendText(res, code, text) {
   res.end(text);
 }
 
+function sendHtml(res, code, html, extraHeaders = {}) {
+  res.writeHead(code, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+    ...extraHeaders,
+  });
+  res.end(html);
+}
+
+function loginPage(message = '') {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨阁 · 私人书库</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: radial-gradient(80% 60% at 50% 0%, #2a2018, #15110d 70%);
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #f3e6d0; padding: 20px;
+  }
+  .card {
+    width: min(360px, 88vw); padding: 36px 30px 28px; text-align: center;
+    background: linear-gradient(180deg, #241d16, #1a1410);
+    border: 1px solid #3a2f24; border-radius: 16px;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  }
+  .seal {
+    width: 54px; height: 54px; margin: 0 auto 18px; display: grid; place-items: center;
+    border: 1px solid rgba(215, 176, 122, 0.5); border-radius: 8px;
+    background: rgba(157, 47, 39, 0.3); color: #e7caa0;
+    font-family: "Songti SC", "SimSun", serif; font-size: 26px;
+  }
+  h1 { margin: 0; font-family: "Songti SC", "SimSun", serif; font-size: 23px; font-weight: 600; letter-spacing: 0.2em; }
+  .sub { margin: 6px 0 24px; font-size: 10.5px; letter-spacing: 0.14em; color: #8d8172; }
+  input {
+    width: 100%; height: 44px; padding: 0 14px; outline: none;
+    border: 1px solid #3f3428; border-radius: 9px;
+    background: #15110d; color: #f3e6d0; font-size: 14px;
+  }
+  input:focus { border-color: #b08a52; box-shadow: 0 0 0 3px rgba(176, 138, 82, 0.12); }
+  button {
+    width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 9px;
+    background: linear-gradient(180deg, #a93730, #8f2a23); color: #fdf4e6;
+    font-size: 14px; letter-spacing: 0.08em; cursor: pointer;
+  }
+  button:hover { background: #b23c34; }
+  .err { min-height: 18px; margin: 12px 0 0; font-size: 12px; color: #e08a7d; }
+  .note { margin: 16px 0 0; font-size: 10.5px; line-height: 1.7; color: #6f6354; }
+</style>
+</head>
+<body>
+  <form class="card" method="post" action="/login">
+    <div class="seal">阁</div>
+    <h1>墨阁</h1>
+    <p class="sub">私人书库 · 远程访问</p>
+    <input type="password" name="password" placeholder="访问密码" autocomplete="current-password" autofocus required>
+    <button type="submit">进入书库</button>
+    <p class="err">${message}</p>
+    <p class="note">仅限本人使用。连续输错会被暂时限制访问。</p>
+  </form>
+</body>
+</html>`;
+}
+
+function readRaw(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 10000) {
+        reject(new Error('请求体过大'));
+        req.destroy();
+      }
+    });
+    req.on('end', () => resolve(raw));
+    req.on('error', reject);
+  });
+}
+
+function parseCookies(req) {
+  const out = {};
+  const header = req.headers.cookie || '';
+  header.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx === -1) return;
+    out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  });
+  return out;
+}
+
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+function isAuthed(req) {
+  if (!ACCESS_PASSWORD) return true;
+  const token = parseCookies(req)[SESSION_COOKIE];
+  if (!token) return false;
+  const expiry = sessions.get(token);
+  if (!expiry || expiry < Date.now()) {
+    sessions.delete(token);
+    return false;
+  }
+  return true;
+}
+
+function clientIp(req) {
+  return String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '');
+}
+
+async function handleLogin(req, res) {
+  const ip = clientIp(req);
+  const now = Date.now();
+  const attempts = (loginAttempts.get(ip) || []).filter((t) => now - t < 60000);
+  if (attempts.length >= 8) {
+    return sendHtml(res, 429, loginPage('尝试过于频繁，请一分钟后再试。'));
+  }
+  const raw = await readRaw(req);
+  const password = new URLSearchParams(raw).get('password') || '';
+  if (!safeEqual(password, ACCESS_PASSWORD)) {
+    attempts.push(now);
+    loginAttempts.set(ip, attempts);
+    return sendHtml(res, 401, loginPage('密码不正确。'));
+  }
+  loginAttempts.delete(ip);
+  const token = crypto.randomBytes(24).toString('hex');
+  sessions.set(token, Date.now() + SESSION_TTL);
+  const secure = String(req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+  res.writeHead(302, {
+    Location: '/',
+    'Cache-Control': 'no-store',
+    'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_TTL / 1000)}${secure}`,
+  });
+  res.end();
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, expiry] of sessions) {
+    if (expiry < now) sessions.delete(token);
+  }
+}, 60 * 60 * 1000).unref();
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
@@ -568,6 +748,14 @@ async function handleApi(req, res, urlObj) {
     const rel = urlObj.searchParams.get('p') || '';
     const abs = path.resolve(ROOT, rel);
     if (!abs.startsWith(ROOT + path.sep)) return sendText(res, 403, 'Forbidden');
+    const normalized = path.relative(ROOT, abs).split(path.sep).join('/');
+    const blocked = ['data/', 'tools/', '.git/', 'public/', 'site/', 'scripts/', 'docs/'];
+    if (
+      blocked.some((prefix) => normalized.startsWith(prefix)) ||
+      ['server.js', 'package.json', 'README.md', '.gitignore', '启动书库.bat'].includes(normalized)
+    ) {
+      return sendText(res, 403, 'Forbidden');
+    }
     let stat;
     try {
       stat = fs.statSync(abs);
@@ -615,6 +803,39 @@ async function handleApi(req, res, urlObj) {
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
+    if (ACCESS_PASSWORD) {
+      if (urlObj.pathname === '/login') {
+        if (req.method === 'POST') {
+          await handleLogin(req, res);
+          return;
+        }
+        if (isAuthed(req)) {
+          res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' });
+          return res.end();
+        }
+        return sendHtml(res, 200, loginPage());
+      }
+
+      if (urlObj.pathname === '/logout') {
+        const token = parseCookies(req)[SESSION_COOKIE];
+        if (token) sessions.delete(token);
+        res.writeHead(302, {
+          Location: '/login',
+          'Cache-Control': 'no-store',
+          'Set-Cookie': `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`,
+        });
+        return res.end();
+      }
+
+      if (!isAuthed(req)) {
+        if (urlObj.pathname.startsWith('/api/')) {
+          return sendJSON(res, 401, { error: '请先登录' });
+        }
+        res.writeHead(302, { Location: '/login', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
+
     if (urlObj.pathname.startsWith('/api/')) {
       await handleApi(req, res, urlObj);
     } else {

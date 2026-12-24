@@ -75,7 +75,7 @@ function coverTitleClass(title) {
 
 function generatedCover(book) {
   const [a, b] = paletteFor(book.id);
-  const title = shortCoverTitle(book.title);
+  const title = book.coverTitle || shortCoverTitle(book.title);
   return `
     <div class="gen" style="--a:${a};--b:${b}" aria-hidden="true">
       <span class="gen-cat">${esc(book.category)}</span>

@@ -2,6 +2,23 @@
   "generatedAt": "2026-12-24",
   "books": [
     {
+      "id": "homer",
+      "title": "荷马史诗：伊利亚特·奥德赛",
+      "author": "荷马",
+      "category": "古典名著",
+      "description": "古希腊史诗双璧：《伊利亚特》写特洛伊战争的最后五十一天，《奥德赛》写奥德修斯十年归乡。插图珍藏本。",
+      "tags": [
+        "史诗",
+        "古希腊",
+        "插图本"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 18911677,
+      "fileCount": 1
+    },
+    {
       "id": "honglou",
       "title": "红楼梦",
       "author": "曹雪芹 / 高鹗",
@@ -155,6 +172,23 @@
       "fileCount": 2
     },
     {
+      "id": "kk2049",
+      "title": "2049：未来10000天的可能",
+      "author": "凯文·凯利",
+      "category": "思想科普",
+      "description": "凯文·凯利对未来一万天的推演：从技术演进、社会结构到个人选择，讨论正在形成的可能性。",
+      "tags": [
+        "未来学",
+        "凯文·凯利",
+        "趋势"
+      ],
+      "formats": [
+        "PDF"
+      ],
+      "size": 2171922,
+      "fileCount": 1
+    },
+    {
       "id": "yanjianfeishi",
       "title": "眼见非实",
       "author": "唐纳德·霍夫曼",
@@ -187,8 +221,8 @@
       "formats": [
         "PDF"
       ],
-      "size": 12544622,
-      "fileCount": 7
+      "size": 56091992,
+      "fileCount": 10
     },
     {
       "id": "xiaodao",

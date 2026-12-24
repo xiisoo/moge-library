@@ -24,6 +24,7 @@ async function main() {
     author: b.author,
     category: b.category,
     description: b.description,
+    coverTitle: b.coverTitle || null,
     tags: Array.isArray(b.meta.tags) ? b.meta.tags : [],
     formats: b.formats,
     size: b.size,

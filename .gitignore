@@ -23,3 +23,5 @@
 *.log
 node_modules/
 .preview/
+
+/tools/
